@@ -1,20 +1,24 @@
 package com.example.studytimerapp.repo
 
 import com.example.studytimerapp.model.TimerModel
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
+import com.google.firebase.database.FirebaseDatabase
 
 class TimerRepoImpl : TimerRepo {
-    private val db = FirebaseFirestore.getInstance()
+
+    private val db = FirebaseDatabase.getInstance().reference
+
+    private fun sessionsRef(userId: String) =
+        db.child("users").child(userId).child("sessions")
 
     override fun addSession(
         userId: String,
         session: TimerModel,
         callback: (Boolean, String) -> Unit
     ) {
-        val docRef = db.collection("users").document(userId).collection("sessions").document()
-        val sessionWithId = session.copy(id = docRef.id)
-        docRef.set(sessionWithId)
+        val ref = sessionsRef(userId).push()
+        val sessionWithId = session.copy(id = ref.key ?: "")
+
+        ref.setValue(sessionWithId)
             .addOnSuccessListener { callback(true, "Session saved") }
             .addOnFailureListener { e -> callback(false, e.message ?: "Failed to save session") }
     }
@@ -23,16 +27,12 @@ class TimerRepoImpl : TimerRepo {
         userId: String,
         callback: (Boolean, List<TimerModel>, String) -> Unit
     ) {
-        db.collection("users").document(userId).collection("sessions")
-            .orderBy("startTime", Query.Direction.DESCENDING)
-            .get()
-            .addOnSuccessListener { result ->
-                val sessions = result.toObjects(TimerModel::class.java)
-                callback(true, sessions, "Success")
+        sessionsRef(userId).get()
+            .addOnSuccessListener { snapshot ->
+                val sessions = snapshot.children.mapNotNull { it.getValue(TimerModel::class.java) }
+                callback(true, sessions, "Loaded")
             }
-            .addOnFailureListener { e ->
-                callback(false, emptyList(), e.message ?: "Failed to fetch sessions")
-            }
+            .addOnFailureListener { e -> callback(false, emptyList(), e.message ?: "Failed to load sessions") }
     }
 
     override fun deleteSession(
@@ -40,8 +40,7 @@ class TimerRepoImpl : TimerRepo {
         sessionId: String,
         callback: (Boolean, String) -> Unit
     ) {
-        db.collection("users").document(userId).collection("sessions").document(sessionId)
-            .delete()
+        sessionsRef(userId).child(sessionId).removeValue()
             .addOnSuccessListener { callback(true, "Session deleted") }
             .addOnFailureListener { e -> callback(false, e.message ?: "Failed to delete session") }
     }
