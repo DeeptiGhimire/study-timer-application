@@ -1,282 +1,109 @@
 package com.example.studytimerapp
-import android.app.Activity
-import android.content.Context
+
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studytimerapp.viewmodel.AuthState
+import com.example.studytimerapp.viewmodel.UserViewModel
 
 class LoginActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        enableEdgeToEdge()
-
         setContent {
-            LoginBody()
+            LoginScreen(
+                onLoginSuccess = {
+                    startActivity(Intent(this, DashboardActivity::class.java))
+                    finish()
+                },
+                onGoToRegister = {
+                    startActivity(Intent(this, RegistrationActivity::class.java))
+                },
+                onGoToForgotPassword = {
+                    startActivity(Intent(this, ForgetPasswordActivity::class.java))
+                }
+            )
         }
     }
 }
 
 @Composable
-fun LoginBody() {
+fun LoginScreen(
+    userViewModel: UserViewModel = viewModel(),
+    onLoginSuccess: () -> Unit,
+    onGoToRegister: () -> Unit,
+    onGoToForgotPassword: () -> Unit
+) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val state = userViewModel.authState
 
-    var username by remember {
-        mutableStateOf("")
+    LaunchedEffect(state) {
+        if (state is AuthState.Success) {
+            onLoginSuccess()
+            userViewModel.resetState()
+        }
     }
 
-    var password by remember {
-        mutableStateOf("")
-    }
-
-    var visibility by remember {
-        mutableStateOf(false)
-    }
-
-    val context = LocalContext.current
-    val activity = context as? Activity
-
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF001F54),
-                        Color(0xFF003566),
-                        Color(0xFF0A2472)
-                    )
-                )
-            )
-
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text("Study Timer App", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(24.dp))
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Email") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("email")
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Password") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth().testTag("password")
+        )
+        Spacer(Modifier.height(16.dp))
 
-            verticalArrangement = Arrangement.Center,
-
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-
-            // TITLE
-            Text(
-                text = "Study Timer",
-                style = TextStyle(
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = "Stay focused and manage study time",
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            // USERNAME
-            OutlinedTextField(
-                value = username,
-
-                onValueChange = {
-                    username = it
-                },
-
-                modifier = Modifier.fillMaxWidth(),
-
-                shape = RoundedCornerShape(16.dp),
-
-                placeholder = {
-                    Text("Enter Username")
-                },
-
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                )
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // PASSWORD
-            OutlinedTextField(
-                value = password,
-
-                onValueChange = {
-                    password = it
-                },
-
-                modifier = Modifier.fillMaxWidth(),
-
-                shape = RoundedCornerShape(16.dp),
-
-                placeholder = {
-                    Text("Enter Password")
-                },
-
-                visualTransformation =
-                    if (visibility)
-                        VisualTransformation.None
-                    else
-                        PasswordVisualTransformation(),
-
-                trailingIcon = {
-
-                    TextButton(
-                        onClick = {
-                            visibility = !visibility
-                        }
-                    ) {
-
-                        Text(
-                            if (visibility)
-                                "Hide"
-                            else
-                                "Show"
-                        )
-                    }
-                },
-
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                )
-            )
-
-            Spacer(modifier = Modifier.height(25.dp))
-
-            // LOGIN BUTTON
+        if (state is AuthState.Loading) {
+            CircularProgressIndicator()
+        } else {
             Button(
-                onClick = {
-
-                    val sharedPreferences =
-                        context.getSharedPreferences(
-                            "StudyTimer",
-                            Context.MODE_PRIVATE
-                        )
-
-                    val savedUsername =
-                        sharedPreferences.getString(
-                            "username",
-                            ""
-                        )
-
-                    val savedPassword =
-                        sharedPreferences.getString(
-                            "password",
-                            ""
-                        )
-
-                    if (
-                        username == savedUsername &&
-                        password == savedPassword
-                    ) {
-
-                        Toast.makeText(
-                            context,
-                            "Login Successful",
-                            Toast.LENGTH_LONG
-                        ).show()
-
-                        context.startActivity(
-                            Intent(
-                                context,
-                                DashboardActivity::class.java
-                            )
-                        )
-
-                        activity?.finish()
-
-                    } else {
-
-                        Toast.makeText(
-                            context,
-                            "Invalid Username or Password",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                },
-
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(55.dp),
-
-                shape = RoundedCornerShape(16.dp),
-
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFFD54F)
-                )
+                onClick = { userViewModel.login(email.trim(), password) },
+                modifier = Modifier.fillMaxWidth().testTag("login_button")
             ) {
-
-                Text(
-                    text = "LOGIN",
-                    color = Color.Black,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(15.dp))
-
-            // SIGN UP
-            TextButton(
-                onClick = {
-
-                    context.startActivity(
-                        Intent(
-                            context,
-                            RegistrationActivity::class.java
-                        )
-                    )
-
-                    activity?.finish()
-                }
-            ) {
-
-                Text(
-                    text = "Create New Account",
-                    color = Color.White
-                )
+                Text("Login")
             }
         }
+
+        if (state is AuthState.Error) {
+            Spacer(Modifier.height(8.dp))
+            Text(state.message, color = MaterialTheme.colorScheme.error)
+        }
+
+        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onGoToForgotPassword, modifier = Modifier.testTag("forgot_password")) {
+            Text("Forgot Password?")
+        }
+        TextButton(onClick = onGoToRegister, modifier = Modifier.testTag("register")) {
+            Text("Don't have an account? Register")
+        }
     }
-}
-
-@Preview
-@Composable
-fun LoginPreview() {
-
-    LoginBody()
 }
