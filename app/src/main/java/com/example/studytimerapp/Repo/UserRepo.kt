@@ -1,38 +1,38 @@
-package com.example.studytimerapp.Repo
+package com.example.studytimerapp.repo
 
 import com.example.studytimerapp.model.UserModel
+import com.google.firebase.auth.FirebaseUser
 
-class UserRepo {
+interface UserRepo {
+    fun registerUser(
+        name: String,
+        email: String,
+        password: String,
+        callback: (Boolean, String) -> Unit
+    )
 
+    fun loginUser(
+        email: String,
+        password: String,
+        callback: (Boolean, String) -> Unit
+    )
 
+    fun sendPasswordResetEmail(
+        email: String,
+        callback: (Boolean, String) -> Unit
+    )
 
-    interface UserRepo {
+    fun isEmailRegistered(
+        email: String,
+        callback: (Boolean) -> Unit
+    )
 
-        fun register(
-            email: String,
-            password: String,
-            callback: (Boolean, String, String) -> Unit
-        )
+    fun getCurrentUser(): FirebaseUser?
 
-        fun login(
-            email: String,
-            password: String,
-            callback: (Boolean, String, String) -> Unit
-        )
+    fun getUserProfile(
+        uid: String,
+        callback: (Boolean, UserModel?, String) -> Unit
+    )
 
-        fun addUserToDatabase(
-            userId: String,
-            model: UserModel,
-            callback: (Boolean, String) -> Unit
-        )
-
-        fun forgotPassword(
-            email: String,
-            callback: (Boolean, String) -> Unit
-        )
-
-        fun logout()
-
-        fun getCurrentUser(): String?
-    }
+    fun logout()
 }
