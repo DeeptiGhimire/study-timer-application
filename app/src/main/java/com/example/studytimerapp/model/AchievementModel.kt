@@ -1,4 +1,8 @@
 package com.example.studytimerapp.model
 
-class AchievementModel {
-}
+data class Achievement(
+    val id: String = "",
+    val title: String = "",
+    val description: String = "",
+    val unlocked: Boolean = false
+)
