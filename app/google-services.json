@@ -1,21 +1,23 @@
 {
   "project_info": {
-    "project_number": "630896507992",
-    "project_id": "study-timer-app-ed4f5",
-    "storage_bucket": "study-timer-app-ed4f5.firebasestorage.app"
+    "project_number": "205813297685",
+    "firebase_url": "https://study-timer-app-31df8-default-rtdb.firebaseio.com",
+    "project_id": "study-timer-app-31df8",
+    "storage_bucket": "study-timer-app-31df8.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:630896507992:android:703dfea75a77c731e89e2d",
+        "mobilesdk_app_id": "1:205813297685:android:27b28e6cb498e3a3ecd41c",
         "android_client_info": {
-          "package_name": "com.example.studytimerapp"
+          "package_name": "com.example.studytimerapp",
+          "certificate_hash": "51d8a30f28a3e24707381dba90d23ddb4ae699f0"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCkknB3tNeI5JY4n123nZlphpGzkDDo0-w"
+          "current_key": "AIzaSyA4Yvl-BgH7KMT26ni-UOR_sM0vLR7K-1o"
         }
       ],
       "services": {
