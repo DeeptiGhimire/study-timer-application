@@ -5,4 +5,7 @@
     <string name="title_activity_dashboard">DashboardActivity</string>
     <string name="title_activity_forget_password">ForgetPasswordActivity</string>
     <string name="title_activity_splash">SplashActivity</string>
+    <string name="title_activity_study_timer_application">StudyTimerApplication</string>
+    <string name="title_activity_achievement">AchievementActivity</string>
+    <string name="title_activity_tasks_acitivity">TasksAcitivity</string>
 </resources>

@@ -2,6 +2,12 @@ package com.example.studytimerapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+val DeepBlue80 = Color(0xFF001F54)
+val DeepBlue40 = Color(0xFF0A2472)
+val AmberGold = Color(0xFFFFD54F)
+val SuccessGreen = Color(0xFF4CAF50)
+val ErrorRed = Color(0xFFFF5252)
+
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)
