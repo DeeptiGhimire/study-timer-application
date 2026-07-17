@@ -1,4 +1,7 @@
 package com.example.studytimerapp.model
 
-class PriorityModel {
+enum class Priority {
+    LOW,
+    MEDIUM,
+    HIGH
 }
